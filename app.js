@@ -228,4 +228,5 @@ document.addEventListener("drop", async (e) => { const s = e.target.closest?.(".
 addEventListener("hashchange", () => G.cfg.token && (render(), scrollTo(0, 0))); addEventListener("beforeunload", (e) => { if (bulk.designs.length || $("#panel").open) e.preventDefault(); });
 $("#panel").addEventListener("cancel", (e) => { if (ed && ed.before !== JSON.stringify(ed.p) && ed.p.text && !confirm("Close without saving?")) e.preventDefault(); });
 setInterval(() => { if (G.cfg.token && !document.hidden && !$("#panel").open && !bulk.busy && view !== "settings" && view !== "bulk") refresh(true); }, 120000);
+if (new URLSearchParams(location.search).has("demo")) G.saveCfg({ demo: true, token: "demo" });
 if (G.cfg.token) { $("#app").innerHTML = `<p class="login">Loading your posts…</p>`; load().then(() => { render(); nudge(); }).catch((e) => login(e.message)); } else login();
