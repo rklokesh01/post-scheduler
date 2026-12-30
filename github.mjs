@@ -1,5 +1,5 @@
 /* Reads and writes your private repo. Files are remembered by their fingerprint, so a refresh with 240 posts costs one request, not 240. */
-import { demo } from "./demo.mjs?v=1798659168";
+import { demo } from "./demo.mjs?v=1798660438";
 export const cfg = JSON.parse(localStorage.getItem("sch2-cfg") || "null") ?? { owner: "rklokesh01", repo: "scheduler-data", branch: "main", token: "" };
 export const WORKFLOW = "scheduler.yml";
 export function saveCfg(c) { Object.assign(cfg, c); if (!cfg.demo) localStorage.setItem("sch2-cfg", JSON.stringify(cfg)); }
@@ -17,6 +17,9 @@ export async function gh(path, { method = "GET", body, raw, tries = 5 } = {}) {
 }
 const db = new Promise((ok) => { const q = indexedDB.open("scheduler", 1); q.onupgradeneeded = () => q.result.createObjectStore("blobs"); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); });
 const store = async (mode, f) => { const d = await db; if (!d) return; return new Promise((ok) => { const q = f(d.transaction("blobs", mode).objectStore("blobs")); q.onsuccess = () => ok(q.result); q.onerror = () => ok(); }); };
+/** Small things this browser remembers: the Vault folder and which files it has already looked at. */
+const demoKeep = new Map();
+export async function keep(key, value) { if (cfg.demo) return value === undefined ? demoKeep.get(key) : void demoKeep.set(key, value); return value === undefined ? store("readonly", (s) => s.get(key)) : store("readwrite", (s) => (value === null ? s.delete(key) : s.put(value, key))); }
 const memory = new Map();
 export async function blob(sha) {
   if (memory.has(sha)) return memory.get(sha);

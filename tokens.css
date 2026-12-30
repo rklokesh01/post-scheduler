@@ -6,6 +6,7 @@
   --color-ink: oklch(19% 0.008 260); --color-ink-2: oklch(37% 0.01 260); --color-muted: oklch(50% 0.012 260);
   --color-rule: oklch(90.5% 0.004 260); --color-field: oklch(62% 0.01 260);
   --color-off: oklch(91% 0.004 260); --color-focus: oklch(55% 0.19 258); --color-error: oklch(50% 0.18 27); --color-ok: oklch(46% 0.11 155); --color-warn: oklch(50% 0.11 70);
+  --color-data: oklch(57% 0.16 256); --color-data-2: oklch(79% 0.085 256); --color-data-3: oklch(91% 0.004 260);
   --font-display: "Funnel Display", ui-sans-serif, system-ui, sans-serif; --font-body: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
   --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
   --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lead: clamp(1.1875rem, 0.4vw + 1.05rem, 1.4375rem); --text-title: clamp(1.375rem, 0.6vw + 1.1rem, 1.75rem);
