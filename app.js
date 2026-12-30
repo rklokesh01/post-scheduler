@@ -36,7 +36,7 @@ const paint = () => $$("img[data-pic]:not([src])").forEach((i) => seer.observe(i
 
 /* ---------- screens ---------- */
 function login(msg = "") {
-  $("#app").innerHTML = `<form class="login" id="login"><h1>Scheduler</h1><p class="muted">Connect it to your private GitHub repo. The token stays in this browser.</p><div><label for="lo">Repository</label><input id="lo" name="repo" value="${h(G.cfg.owner + "/" + G.cfg.repo)}" required></div><div><label for="lt">GitHub token</label><input id="lt" name="token" type="password" placeholder="github_pat_…" autocomplete="off" required></div><button class="btn main">Connect</button><p class="bad small" role="alert">${h(msg)}</p></form>`;
+  $("#app").innerHTML = `<form class="login" id="login"><h1>Scheduler</h1><p class="muted">Connect it to your private GitHub repo. The token stays in this browser.</p><div><label for="lo">Repository</label><input id="lo" name="repo" value="${h(G.cfg.owner + "/" + G.cfg.repo)}" required></div><div><label for="lt">GitHub token</label><input id="lt" name="token" type="password" placeholder="github_pat_…" autocomplete="off" required></div><div class="row"><button class="btn main">Connect</button><button class="btn" type="button" data-act="demo">Try it with sample posts</button></div><details class="small"><summary>How to get the token</summary><p class="muted">Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>. Choose "Only select repositories" and pick scheduler-data. Under Repository permissions set Contents and Actions to Read and write. Generate it and paste it here.</p></details><p class="bad small" role="alert">${h(msg)}</p></form>`;
 }
 function render() {
   view = VIEWS.some(([v]) => v === location.hash.slice(1)) ? location.hash.slice(1) : "plan";
@@ -48,7 +48,7 @@ const head = (t, p, x = "") => `<header class="head"><div><h1>${t}</h1><p class=
 const word = (p, n) => { const t = T(p, n); return { sending: ["wait", "sending"], handed: ["ok", "ready to go out"], posted: ["ok", "posted"], failed: ["bad", "failed"], check: ["bad", "check it"], skipped: ["muted", "skipped"] }[t.status] ?? (t.error ? ["wait", "will retry"] : ["muted", "waiting"]); };
 function strip() {
   const H = health?.networks ?? {}, late = run && Date.now() - new Date(run.created_at) > 3 * 36e5;
-  return `<div class="status">${NETWORKS.map((n) => `<span class="${H[n]?.ok ? "ok" : "bad"}">${NAMES[n]} ${H[n]?.ok ? "connected" : H[n]?.error ? "needs attention" : "not connected"}</span>`).join("")}<span class="${late || run?.conclusion === "failure" ? "bad" : "muted"}">${run ? `Last run ${ago(run.created_at)}${run.conclusion === "failure" ? ", it failed" : ""}` : "The engine has not run yet"}</span></div>`;
+  return `${G.cfg.demo ? `<p class="note">You are looking at sample posts. Nothing here is saved or posted. <a href="./">Connect your account</a></p>` : ""}<div class="status">${NETWORKS.map((n) => `<span class="${H[n]?.ok ? "ok" : "bad"}">${NAMES[n]} ${H[n]?.ok ? "connected" : H[n]?.error ? "needs attention" : "not connected"}</span>`).join("")}<span class="${late || run?.conclusion === "failure" ? "bad" : "muted"}">${run ? `Last run ${ago(run.created_at)}${run.conclusion === "failure" ? ", it failed" : ""}` : "The engine has not run yet"}</span></div>`;
 }
 const V = {
   plan() {
@@ -60,7 +60,7 @@ const V = {
       out += `<div class="day"><div><b>${i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(d + "T12:00Z").toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" })}</b><span class="small muted">${new Date(d + "T12:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" })}</span></div><div class="slots">${cells.map((c) => { const time = parts(c.at, s.tz).time; if (!c.p) return `<button class="slot empty" data-act="new" data-at="${c.at}">${time}, add a post</button>`; const N = networksOf(c.p), w = N.map((n) => word(c.p, n)), b = w.find((x) => x[0] === "bad") ?? w.find((x) => x[0] === "wait"); return `<button class="slot" data-open="${h(c.p.id)}" draggable="${!started(c.p)}">${thumb(c.p)}<span><span class="t">${h(c.p.text || "No text")}</span><span class="${b ? b[0] : "muted"}">${time}, ${b ? b[1] : N.length === NETWORKS.length ? "all three" : N.map((n) => NAMES[n]).join(" and ")}</span></span></button>`; }).join("")}</div></div>`;
     }
     return head("Plan", last ? `${q.length} posts scheduled, the last on ${new Date(last.scheduled_at).toLocaleDateString(undefined, { day: "numeric", month: "long" })}. Times are ${ZONES.find((z) => z[0] === s.tz)?.[1] ?? s.tz}.` : "Nothing is scheduled. Add one post, or 60 days at once.", NEW) + strip()
-      + (A.length ? `<section class="note"><h2>${A.length} post${A.length > 1 ? "s need" : " needs"} you</h2><div class="list block">${A.map((p) => `<div class="item">${thumb(p)}<div><p class="clip">${h(p.text)}</p>${networksOf(p).filter((n) => ["failed", "check"].includes(T(p, n).status)).map((n) => `<p class="small bad">${NAMES[n]}: ${h(T(p, n).error)}</p>`).join("")}</div><button class="btn" data-open="${h(p.id)}">Open</button></div>`).join("")}</div></section>` : "")
+      + (A.length ? `<section class="note"><h2>${A.length} post${A.length > 1 ? "s need" : " needs"} you</h2><div class="list">${A.map((p) => `<div class="item">${thumb(p)}<div><p class="clip">${h(p.text)}</p>${networksOf(p).filter((n) => ["failed", "check"].includes(T(p, n).status)).map((n) => `<p class="small bad">${NAMES[n]}: ${h(T(p, n).error)}</p>`).join("")}</div><button class="btn" data-open="${h(p.id)}">Open</button></div>`).join("")}</div></section>` : "")
       + out + `<div class="row block"><button class="btn" data-act="more">Show more days</button></div>`;
   },
   bulk() {
@@ -192,6 +192,7 @@ async function bulkGo() {
 /* ---------- actions ---------- */
 const done = async (msg) => { $("#panel").close(); ed = null; await load(); render(); toast(msg); };
 const A = {
+  demo: async () => { G.saveCfg({ demo: true, token: "demo" }); await load(); render(); },
   new: (e) => open(null, e.dataset.at), close: () => { $("#panel").close(); ed = null; }, more: () => { days += 28; render(); }, older: () => { shown += 60; render(); },
   draft: async () => { if (await save("drafts")) await done("Saved to drafts"); },
   schedule: async () => { const t = +new Date($("#at").value); if (t < Date.now() - 6e4) throw new Error("That time has passed. Pick a later one, or press Publish now."); if (await save("queue", t)) { if (t < Date.now() + 36e5) go("publish"); await done("Scheduled for " + when(t)); } },
