@@ -1,5 +1,5 @@
 /* Reads and writes your private repo. Files are remembered by their fingerprint, so a refresh with 240 posts costs one request, not 240. */
-import { demo } from "./demo.mjs?v=1798658264";
+import { demo } from "./demo.mjs?v=1798659168";
 export const cfg = JSON.parse(localStorage.getItem("sch2-cfg") || "null") ?? { owner: "rklokesh01", repo: "scheduler-data", branch: "main", token: "" };
 export const WORKFLOW = "scheduler.yml";
 export function saveCfg(c) { Object.assign(cfg, c); if (!cfg.demo) localStorage.setItem("sch2-cfg", JSON.stringify(cfg)); }

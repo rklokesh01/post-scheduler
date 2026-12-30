@@ -1,7 +1,7 @@
-import * as G from "./github.mjs?v=1798658264";
-import { numbered, prepare } from "./slides.mjs?v=1798658264";
-import { HAND, HAND_NAMES, LIMITS, MAX_IMAGES, NAMES, NETWORKS, filesOf, handCopy, handOf, lengthFor, mediaFor, networksOf, plugText, problem, shortenForX, textFor } from "./text.mjs?v=1798658264";
-import { addDays, ampm, mix, openSlots, parts, readAnswer, slotsOn, zoned } from "./plan.mjs?v=1798658264";
+import * as G from "./github.mjs?v=1798659168";
+import { numbered, prepare } from "./slides.mjs?v=1798659168";
+import { HAND, HAND_NAMES, LIMITS, MAX_IMAGES, NAMES, NETWORKS, filesOf, handCopy, handOf, lengthFor, mediaFor, networksOf, plugText, problem, shortenForX, textFor } from "./text.mjs?v=1798659168";
+import { addDays, ampm, mix, openSlots, parts, readAnswer, slotsOn, zoned } from "./plan.mjs?v=1798659168";
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const iso = (t = Date.now()) => new Date(t).toISOString().replace(/\.\d{3}Z$/, "Z"), newId = (n = 0) => { const p = (x) => String(x).padStart(2, "0"), d = new Date(); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${Math.random().toString(36).slice(2, 5).padEnd(3, "0")}${n ? n : ""}`; };
 const DEFAULTS = { schedule: { days: [0, 1, 2, 3, 4, 5, 6], times: ["08:30", "11:30", "14:30", "18:30"], tz: "America/New_York" }, networks: [...NETWORKS], hand: [...HAND], signature: "Email: rklokeshh@gmail.com", pinterest: false, plug: { text: "", link: "", delay_hours: 2 } };
@@ -41,12 +41,12 @@ const paint = () => $$("img[data-pic]:not([src])").forEach((i) => seer.observe(i
 
 /* ---------- screens ---------- */
 function login(msg = "") {
-  $("#app").innerHTML = `<form class="login" id="login"><h1>Scheduler</h1><p class="muted">Connect it to your private GitHub repo. The token stays in this browser.</p><div><label for="lo">Repository</label><input id="lo" name="repo" value="${h(G.cfg.owner + "/" + G.cfg.repo)}" required></div><div><label for="lt">GitHub token</label><input id="lt" name="token" type="password" placeholder="github_pat_…" autocomplete="off" required></div><div class="row"><button class="btn main">Connect</button><button class="btn" type="button" data-act="demo">Try it with sample posts</button></div><details class="small"><summary>How to get the token</summary><p class="muted">Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>. Choose "Only select repositories" and pick scheduler-data. Under Repository permissions set Contents and Actions to Read and write. Generate it and paste it here.</p></details><p class="bad small" role="alert">${h(msg)}</p></form>`;
+  $("#app").innerHTML = `<form class="login" id="login"><h1>Fourcast</h1><p class="muted">Connect it to your private GitHub repo. The token stays in this browser.</p><div><label for="lo">Repository</label><input id="lo" name="repo" value="${h(G.cfg.owner + "/" + G.cfg.repo)}" required></div><div><label for="lt">GitHub token</label><input id="lt" name="token" type="password" placeholder="github_pat_…" autocomplete="off" required></div><div class="row"><button class="btn main">Connect</button><button class="btn" type="button" data-act="demo">Try it with sample posts</button></div><details class="small"><summary>How to get the token</summary><p class="muted">Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>. Choose "Only select repositories" and pick scheduler-data. Under Repository permissions set Contents and Actions to Read and write. Generate it and paste it here.</p></details><p class="bad small" role="alert">${h(msg)}</p></form>`;
 }
 function render() {
   view = VIEWS.some(([v]) => v === location.hash.slice(1)) ? location.hash.slice(1) : "plan";
   const n = { hand: byHand().length, plan: queue().length, drafts: inFolder("drafts").length, bulk: bulk.designs.length };
-  $("#app").innerHTML = `<div class="shell"><aside class="side"><nav aria-label="Scheduler"><strong>Scheduler</strong>${VIEWS.map(([v, l]) => `<a href="#${v}"${v === view ? ' aria-current="page"' : ""}>${l}${n[v] ? `<span>${n[v]}</span>` : ""}</a>`).join("")}</nav></aside><main>${V[view]()}</main></div>`;
+  $("#app").innerHTML = `<div class="shell"><aside class="side"><nav aria-label="Fourcast"><strong>Fourcast</strong>${VIEWS.map(([v, l]) => `<a href="#${v}"${v === view ? ' aria-current="page"' : ""}>${l}${n[v] ? `<span>${n[v]}</span>` : ""}</a>`).join("")}</nav></aside><main>${V[view]()}</main></div>`;
   paint(); if (view === "settings") mine(); if (view === "bulk") bindDrop($("#bdrop"), bulkAdd);
 }
 const head = (t, p, x = "") => `<header class="head"><div><h1>${t}</h1><p class="muted">${p}</p></div>${x}</header>`, NEW = `<div class="row"><a class="btn" href="#bulk">Bulk add</a><button class="btn main" data-act="new">New post</button></div>`;
