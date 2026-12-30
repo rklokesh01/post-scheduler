@@ -1,12 +1,12 @@
-import * as G from "./github.mjs?v=1798661267";
-import { numbered, prepare } from "./slides.mjs?v=1798661267";
-import { HAND, HAND_NAMES, LIMITS, MAX_IMAGES, NAMES, NETWORKS, filesOf, handCopy, handOf, lengthFor, mediaFor, networksOf, plugText, problem, shortenForX, textFor } from "./text.mjs?v=1798661267";
-import { columns, short, split } from "./charts.mjs?v=1798661267";
-import * as Vault from "./vault.mjs?v=1798661267";
-import { addDays, ampm, mix, openSlots, parts, readAnswer, slotsOn, zoned } from "./plan.mjs?v=1798661267";
+import * as G from "./github.mjs?v=1798662727";
+import { numbered, prepare } from "./slides.mjs?v=1798662727";
+import { HAND, HAND_NAMES, LIMITS, MAX_IMAGES, NAMES, NETWORKS, filesOf, handCopy, handOf, lengthFor, mediaFor, networksOf, plugText, problem, shortenForX, textFor } from "./text.mjs?v=1798662727";
+import { columns, short, split } from "./charts.mjs?v=1798662727";
+import * as Vault from "./vault.mjs?v=1798662727";
+import { addDays, ampm, mix, openSlots, parts, readAnswer, slotsOn, zoned } from "./plan.mjs?v=1798662727";
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const iso = (t = Date.now()) => new Date(t).toISOString().replace(/\.\d{3}Z$/, "Z"), newId = (n = 0) => { const p = (x) => String(x).padStart(2, "0"), d = new Date(); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${Math.random().toString(36).slice(2, 5).padEnd(3, "0")}${n ? n : ""}`; };
-const DEFAULTS = { schedule: { days: [0, 1, 2, 3, 4, 5, 6], times: ["08:30", "11:30", "14:30", "18:30"], tz: "America/New_York" }, networks: [...NETWORKS], hand: [], signature: "Email: rklokeshh@gmail.com", pinterest: false, plug: { text: "", link: "", delay_hours: 2 } };
+const DEFAULTS = { schedule: { days: [0, 1, 2, 3, 4, 5, 6], times: ["08:30", "11:30", "14:30", "18:30"], tz: "America/New_York" }, networks: [...NETWORKS], hand: [...HAND], signature: "Email: rklokeshh@gmail.com", pinterest: false, plug: { text: "", link: "", delay_hours: 2 } };
 const ZONES = [["America/New_York", "New York"], ["America/Los_Angeles", "San Francisco"], ["Europe/London", "London"], ["Europe/Berlin", "Berlin"], ["Australia/Sydney", "Sydney"], ["Asia/Tokyo", "Tokyo and Seoul"], ["Asia/Kolkata", "India"]];
 const VIEWS = [["overview", "Overview"], ["plan", "Plan"], ["vault", "Vault"], ["bulk", "Bulk add"], ["hand", "By hand"], ["drafts", "Drafts"], ["posted", "Posted"], ["connections", "Connections"], ["settings", "Settings"]];
 let posts = new Map(), settings = structuredClone(DEFAULTS), raw = {}, health = null, run = null, view = "overview", ed = null, days = 14, shown = 60, bulk = { designs: [], per: 4, busy: false }, metrics = {}, ledger = {}, vault = { dir: null, ok: false, list: null, copies: 0, bad: [], busy: false, note: "" }, span = 30, only = "all", metric = "v";
@@ -48,7 +48,7 @@ function login(msg = "") {
 }
 function render() {
   view = VIEWS.some(([v]) => v === location.hash.slice(1)) ? location.hash.slice(1) : "overview";
-  const n = { hand: byHand().length, plan: queue().length, drafts: inFolder("drafts").length, bulk: bulk.designs.length, vault: vault.list ? Vault.count(ledger, vault.list, G.tree).fresh.length : 0 }, tabs = VIEWS.filter(([v]) => v !== "hand" || n.hand || settings.hand.length || view === "hand");
+  const n = { hand: byHand().length, plan: queue().length, drafts: inFolder("drafts").length, bulk: bulk.designs.length, vault: vault.list ? Vault.count(ledger, vault.list, G.tree).fresh.length : 0 }, tabs = VIEWS;
   $("#app").innerHTML = `<div class="shell"><aside class="side"><nav aria-label="Fourcast"><strong>Fourcast</strong>${tabs.map(([v, l]) => `<a href="#${v}"${v === view ? ' aria-current="page"' : ""}>${l}${n[v] ? `<span>${n[v]}</span>` : ""}</a>`).join("")}</nav></aside><main>${V[view]()}</main></div>`;
   paint(); if (view === "overview") draws(); if (view === "vault") vaultBind(); if (view === "settings") mine(); if (view === "bulk") bindDrop($("#bdrop"), bulkAdd);
 }
@@ -248,6 +248,7 @@ async function vaultStart() { if (G.cfg.demo || !Vault.canPick) return; vault.di
 async function vaultGo(quiet) {
   if (vault.busy) return; const s = settings.schedule, nets = settings.networks, fresh = Vault.count(ledger, vault.list, G.tree).fresh, at = Vault.room(queue().map((p) => new Date(p.scheduled_at)), s), L = Vault.spread(fresh).slice(0, at.length); if (!L.length) return; if (!nets.length) throw new Error("Pick at least one network in Settings.");
   const move = quiet ? !!settings.vault_move : !!$("#vmove")?.checked; if (!quiet && move && vault.dir && !(await Vault.askMove(vault.dir))) throw new Error("Your browser did not allow moving files. Allow it, or untick the option.");
+  const seen = new Set(queue().filter((p) => handOf(p).length).map((p) => parts(new Date(p.scheduled_at), s.tz).date)), byHandAt = at.map((t) => { const d = parts(t, s.tz).date; return !seen.has(d) && !!seen.add(d); }); // at most one a day to paste by hand
   vault.busy = true; const auto = quiet ? settings.vault_auto : $("#vauto")?.checked ?? true, bad = []; let made = 0, slot = 0, k = 0; const btn = $('[data-act="vaultGo"]'); if (btn) btn.disabled = true;
   try {
     for (let i = 0; i < L.length; i += 40) { // saved every 40 designs, so closing the tab loses little
@@ -258,7 +259,7 @@ async function vaultGo(quiet) {
       const good = ready.filter(Boolean); if (!good.length) continue; let n = 0;
       await G.commit(`Schedule ${good.length} designs from the Vault`, async (tree) => {
         const now = tree.has(Vault.LEDGER) ? JSON.parse(await (await G.blob(tree.get(Vault.LEDGER))).text()) : {}, rows = good.filter((g) => !now[g.d.key]); n = rows.length; if (!n) return [];
-        const list = rows.map(({ d, p }, j) => ({ id: newId(made + j + 1), auto: true, text: "", visibility: "PUBLIC", networks: nets, ...(settings.hand.length ? { hand: [...settings.hand] } : {}), media_type: "image", media_title: d.name.replace(/[_-]+/g, " ").trim(), media: p.media, ...(p.pdf ? { linkedin_pdf: p.pdf } : {}), status: "pending", scheduled_at: iso(at[slot + j]), updated_at: iso() })); rows.forEach((g, j) => { now[g.d.key] = { post: list[j].id, name: g.d.name, at: iso() }; });
+        const list = rows.map(({ d, p }, j) => ({ id: newId(made + j + 1), auto: true, text: "", visibility: "PUBLIC", networks: nets, ...(settings.hand.length && byHandAt[slot + j] ? { hand: [...settings.hand] } : {}), media_type: "image", media_title: d.name.replace(/[_-]+/g, " ").trim(), media: p.media, ...(p.pdf ? { linkedin_pdf: p.pdf } : {}), status: "pending", scheduled_at: iso(at[slot + j]), updated_at: iso() })); rows.forEach((g, j) => { now[g.d.key] = { post: list[j].id, name: g.d.name, at: iso() }; });
         return [...new Map(rows.flatMap((g) => g.up).map((u) => [u.path, u])).values(), ...list.map((p) => file("queue", p)), { path: Vault.LEDGER, text: JSON.stringify(now) + "\n" }, { path: "config/settings.json", text: JSON.stringify({ ...settings, vault_auto: auto, vault_move: move }, null, 2) + "\n" }]; });
       made += n; slot += n;
     }

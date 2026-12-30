@@ -1,6 +1,6 @@
 /* The Vault: a folder of designs on your computer. The app remembers which designs it has used and, if you want, moves those into a folder named Used. It never deletes a design. */
-import * as G from "./github.mjs?v=1798661267";
-import { addDays, openSlots, parts } from "./plan.mjs?v=1798661267";
+import * as G from "./github.mjs?v=1798662727";
+import { addDays, openSlots, parts } from "./plan.mjs?v=1798662727";
 const PIC = /\.(png|jpe?g|webp)$/i, hidden = (n) => n.startsWith(".") || n.startsWith("_"), natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 export const USED = "Used";
 export const LEDGER = "state/vault.json", HORIZON = 60, canPick = "showDirectoryPicker" in window;
