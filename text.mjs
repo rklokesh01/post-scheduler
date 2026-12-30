@@ -1,6 +1,17 @@
 // Shared by the app and the engine, so both count and check text the same way.
 export const NETWORKS = ["linkedin", "x", "instagram", "facebook"];
 export const NAMES = { linkedin: "LinkedIn", x: "X", instagram: "Instagram", facebook: "Facebook" };
+/** These three have no way for a tool to post full-size work, so the app prepares everything and you paste it in. */
+export const HAND = ["dribbble", "behance", "contra"];
+export const HAND_NAMES = { dribbble: "Dribbble", behance: "Behance", contra: "Contra" };
+export const handOf = (post) => (Array.isArray(post.hand) ? post.hand.filter((n) => HAND.includes(n)) : []);
+/** Title, description and tags for a portfolio site. Dribbble does not allow contact details or links in a shot, so they never go in there. */
+export function handCopy(post, net, signature = "") {
+  const text = textFor(post, "linkedin"), tags = [...new Set((text.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((t) => t.slice(1).toLowerCase()).concat("uidesign", "productdesign", "saas"))].slice(0, 10);
+  let body = text.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]+/g, " ").replace(/ +\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (net !== "behance") body = body.split("\n").filter((l) => !/@|https?:|\bDM\b/i.test(l)).join("\n").replace(URL_RE, "").trim(); else if (signature) body += "\n\n" + signature;
+  return { title: (post.media_title || body.split("\n")[0] || "Untitled").slice(0, 64), body, tags: tags.join(", ") };
+}
 export const LIMITS = { linkedin: 3000, x: 280, instagram: 2200, facebook: 5000 };
 export const MAX_IMAGES = { linkedin: 9, x: 4, instagram: 10, facebook: 10 };
 const URL_RE = /https?:\/\/[^\s]+|\b(?:[a-z0-9-]+\.)+(?:com|dev|io|co|design|app|studio|net|org|ai|me|in|so)\b(?:\/[^\s]*)?/gi;
