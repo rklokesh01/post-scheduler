@@ -6,6 +6,8 @@ export function zoned(date, time, tz) {
   return t;
 }
 export function parts(t, tz) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(t).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; }
+/** "14:30" becomes "2:30 PM". */
+export const ampm = (time) => { const [h, m] = time.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 export const addDays = (date, n) => new Date(Date.parse(date + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 export const weekday = (date) => new Date(date + "T12:00:00Z").getUTCDay();
 /** Every slot on a day, in the chosen time zone. */

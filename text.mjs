@@ -1,8 +1,8 @@
 // Shared by the app and the engine, so both count and check text the same way.
-export const NETWORKS = ["linkedin", "x", "facebook"];
-export const NAMES = { linkedin: "LinkedIn", x: "X", facebook: "Facebook" };
-export const LIMITS = { linkedin: 3000, x: 280, facebook: 5000 };
-export const MAX_IMAGES = { linkedin: 20, x: 4, facebook: 10 };
+export const NETWORKS = ["linkedin", "x", "instagram", "facebook"];
+export const NAMES = { linkedin: "LinkedIn", x: "X", instagram: "Instagram", facebook: "Facebook" };
+export const LIMITS = { linkedin: 3000, x: 280, instagram: 2200, facebook: 5000 };
+export const MAX_IMAGES = { linkedin: 9, x: 4, instagram: 10, facebook: 10 };
 const URL_RE = /https?:\/\/[^\s]+|\b(?:[a-z0-9-]+\.)+(?:com|dev|io|co|design|app|studio|net|org|ai|me|in|so)\b(?:\/[^\s]*)?/gi;
 
 /** X counts links as 23 characters, and emoji and most Asian characters as 2. */
@@ -20,12 +20,27 @@ export const lengthFor = (net, text) => (net === "x" ? xLength(text) : text.leng
 export const networksOf = (post) => (Array.isArray(post.networks) ? post.networks.filter((n) => NETWORKS.includes(n)) : ["linkedin"]);
 export const textFor = (post, net) => (post.overrides?.[net]?.text ?? post.text ?? "").trim();
 
+/** What one network really gets from a set of slides. LinkedIn gets the PDF, so people can swipe it. X takes the first four. */
+export function mediaFor(post, net) {
+  const media = post.media ?? [], type = media.length ? post.media_type : "none";
+  if (type !== "image") return { type, items: media, title: post.media_title };
+  if (net === "linkedin" && post.linkedin_pdf && media.length > 1) return { type: "document", items: [{ path: post.linkedin_pdf }], cover: media[0].path, title: (post.media_title || textFor(post, net).split("\n")[0] || "Slides").slice(0, 58) };
+  return { type, items: media.slice(0, MAX_IMAGES[net]).map((m) => ({ ...m, path: (net === "instagram" && m.ig) || m.path })) };
+}
+/** Every file a post needs, so none is deleted too early or left behind. */
+export const filesOf = (post) => [...(post.media ?? []).flatMap((m) => [m.path, m.ig]), post.linkedin_pdf].filter((f) => f?.startsWith("media/"));
+
 export function problem(post, net) {
   const text = textFor(post, net), len = lengthFor(net, text), media = post.media ?? [], type = media.length ? post.media_type : "none";
   if (!text && !media.length) return "Write something first.";
   if (len > LIMITS[net]) return `${NAMES[net]} allows ${LIMITS[net]} characters. This has ${len}.`;
+  if (net === "instagram") {
+    if (!media.length) return "Instagram needs an image. Add one, or turn Instagram off.";
+    if (media.some((m) => /\.gif$/i.test(m.path))) return "Instagram does not take GIFs. Use a still image, or turn Instagram off.";
+    const tags = (text.match(/#[\p{L}\p{N}_]+/gu) ?? []).length; if (tags > 5) return `Instagram allows 5 hashtags. This has ${tags}.`;
+  }
   if (type === "document" && net !== "linkedin") return `${NAMES[net]} cannot show documents. Use images, or turn ${NAMES[net]} off.`;
-  if (type === "image" && media.length > MAX_IMAGES[net]) return `${NAMES[net]} allows ${MAX_IMAGES[net]} images. This has ${media.length}.`;
+  if (media.length > 20) return "Use 20 slides or fewer.";
   return null;
 }
 /** Shortens at the end of a sentence where it can, and keeps the last link. */
