@@ -1,0 +1,18 @@
+@font-face { font-family: "Funnel Display"; src: url("./fonts/funnel-display.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Funnel Sans"; src: url("./fonts/funnel-sans.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+:root {
+  color-scheme: light;
+  --color-paper: oklch(99.6% 0.001 250); --color-paper-2: oklch(97.2% 0.003 250);
+  --color-ink: oklch(19% 0.008 260); --color-ink-2: oklch(37% 0.01 260); --color-muted: oklch(50% 0.012 260);
+  --color-rule: oklch(90.5% 0.004 260); --color-field: oklch(62% 0.01 260);
+  --color-off: oklch(91% 0.004 260); --color-focus: oklch(55% 0.19 258); --color-error: oklch(50% 0.18 27); --color-ok: oklch(46% 0.11 155); --color-warn: oklch(50% 0.11 70);
+  --font-display: "Funnel Display", ui-sans-serif, system-ui, sans-serif; --font-body: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lead: clamp(1.1875rem, 0.4vw + 1.05rem, 1.4375rem); --text-title: clamp(1.375rem, 0.6vw + 1.1rem, 1.75rem);
+  --text-section: clamp(2rem, 2.2vw + 1.1rem, 3.25rem); --text-display: clamp(2.75rem, 5.4vw + 0.8rem, 5.75rem);
+  --tracking-display: -0.032em; --radius-card: 16px; --radius-inner: 10px; --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-short: 180ms;
+  --container: 1240px; --gutter: 48px; --hero-top: clamp(48px, 9vh, 112px); --hero-end: clamp(48px, 7vh, 80px); --page-top: clamp(40px, 8vh, 96px); --section-gap: clamp(88px, 12vw, 176px);
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; } }
+@media (max-width: 40rem) { :root { --gutter: 18px; } }
